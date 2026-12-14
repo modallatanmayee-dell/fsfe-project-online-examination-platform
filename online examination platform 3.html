@@ -1,0 +1,134 @@
+B Spoorthi:
+<!DOCTYPE html>
+<html>
+<head>
+<title>Online Examination Platform</title>
+
+<style>
+body {
+    font-family: Arial;
+    background-color: lightblue;
+    text-align: center;
+}
+.container {
+    background: white;
+    width: 80%;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+button {
+    background: blue;
+    color: white;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+}
+.question {
+    text-align: left;
+    margin: 20px;
+}
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Online Examination Platform</h1>
+
+<div id="login">
+<h2>Student Login</h2>
+<input type="text" id="name" placeholder="Enter Name">
+<br><br>
+<button onclick="startExam()">Start Exam</button>
+</div>
+
+<div id="exam" class="hidden">
+<h2>Answer the Questions</h2>
+
+<div class="question">
+<p>1. What is HTML?</p>
+<input type="radio" name="q1" value="a"> Markup Language<br>
+<input type="radio" name="q1" value="b"> Programming Language
+</div>
+
+<div class="question">
+<p>2. What is CSS?</p>
+<input type="radio" name="q2" value="a"> Styling Language<br>
+<input type="radio" name="q2" value="b"> Database
+</div>
+
+<div class="question">
+<p>3. What is JavaScript?</p>
+<input type="radio" name="q3" value="a"> Operating System<br>
+<input type="radio" name="q3" value="b"> Scripting Language
+</div>
+
+<div class="question">
+<p>4. Which tag creates a paragraph?</p>
+<input type="radio" name="q4" value="a"> &lt;p&gt;<br>
+<input type="radio" name="q4" value="b"> &lt;h1&gt;
+</div>
+
+<div class="question">
+<p>5. Which tag creates a hyperlink?</p>
+<input type="radio" name="q5" value="a"> &lt;div&gt;<br>
+<input type="radio" name="q5" value="b"> &lt;a&gt;
+</div>
+
+<button onclick="submitExam()">Submit Exam</button>
+</div>
+
+<div id="result" class="hidden">
+<h2>Exam Result</h2>
+<h3 id="student"></h3>
+<h3 id="score"></h3>
+<button onclick="location.reload()">Try Again</button>
+</div>
+
+</div>
+
+<script>
+function startExam() {
+    let name = document.getElementById("name").value;
+
+    if (name == "") {
+        alert("Enter your name");
+        return;
+    }
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("exam").classList.remove("hidden");
+}
+
+function submitExam() {
+    let answers = ["a", "a", "b", "a", "b"];
+    let score = 0;
+
+    for (let i = 1; i <= 5; i++) {
+        let answer = document.querySelector(
+            'input[name="q' + i + '"]:checked'
+        );
+
+        if (answer && answer.value == answers[i-1]) {
+            score++;
+        }
+    }
+
+    document.getElementById("exam").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("student").innerHTML =
+        "Student Name: " + document.getElementById("name").value;
+
+    document.getElementById("score").innerHTML =
+        "Your Score: " + score + "/5";
+}
+</script>
+
+</body>
+</html>
