@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Examination Platform</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+h1, h2 {
+    text-align: center;
+    color: #19376d;
+}
+
+input[type="text"],
+input[type="email"] {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    background: #19376d;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 10px 5px;
+}
+
+button:hover {
+    background: #40679e;
+}
+
+.question {
+    background: #f2f5fa;
+    padding: 18px;
+    margin: 18px 0;
+    border-radius: 8px;
+}
+
+.question label {
+    display: block;
+    margin: 12px 0;
+    cursor: pointer;
+}
+
+#timer {
+    text-align: right;
+    font-size: 20px;
+    font-weight: bold;
+    color: red;
+}
+
+#result {
+    text-align: center;
+}
+
+.hidden {
+    display: none;
+}
+
+#progress {
+    background: #ddd;
+    height: 10px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progressBar {
+    background: #19376d;
+    height: 10px;
+    width: 0%;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGIN PAGE -->
+
+    <div id="login">
+
+        <h1>Online Examination Platform</h1>
+
+        <p style="text-align:center">
+            Welcome to the Online Examination System
+        </p>
+
+        <h3>Student Login</h3>
+
+        <input type="text" id="studentName"
+        placeholder="Enter Student Name">
+
+        <input type="email" id="studentEmail"
+        placeholder="Enter Email Address">
+
+        <button onclick="startExam()">
+            Start Examination
+        </button>
+
+    </div>
+
+
+    <!-- EXAM PAGE -->
+
+    <div id="exam" class="hidden">
+
+        <h2>Online Examination</h2>
+
+        <h3 id="welcome"></h3>
+
+        <div id="timer">05:00</div>
+
+        <p id="questionCount"></p>
+
+        <div id="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <div id="questions"></div>
+
+        <button onclick="submitExam()">
+            Submit Examination
+        </button>
+
+    </div>
+
+
+    <!-- RESULT PAGE -->
+
+    <div id="result" class="hidden">
+
+        <h1>Examination Completed!</h1>
+
+        <h2 id="studentResult"></h2>
+
+        <h2 id="score"></h2>
+
+        <p id="percentage"></p>
+
+        <p id="feedback"></p>
+
+        <button onclick="location.reload()">
+            Take Another Exam
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// QUESTION DATABASE
+
+const questions = [
+
+{
+    question: "1. Which language creates the structure of a webpage?",
+    options: ["CSS", "HTML", "JavaScript", "Python"],
+    answer: "HTML"
+},
+
+{
+    question: "2. Which language is used for styling webpages?",
+    options: ["Java", "HTML", "CSS", "C++"],
+    answer: "CSS"
+},
+
+{
+    question: "3. Which language adds interactivity to webpages?",
+    options: ["HTML", "CSS", "JavaScript", "SQL"],
+    answer: "JavaScript"
+},
+
+{
+    question: "4. Which HTML tag creates a paragraph?",
+    options: ["<h1>", "<p>", "<br>", "<div>"],
+    answer: "<p>"
+},
+
+{
+    question: "5. Which keyword declares a variable in JavaScript?",
+    options: ["int", "let", "float", "char"],
+    answer: "let"
+},
+
+{
+    question: "6. Which symbol is used for comments in CSS?",
+    options: ["//", "<!-- -->", "/* */", "#"],
+    answer: "/* */"
+},
+
+{
+    question: "7. Which HTML tag creates a hyperlink?",
+    options: ["<link>", "<a>", "<href>", "<p>"],
+    answer: "<a>"
+},
+
+{
+    question: "8. Which method displays a message in an alert box?",
+    options: ["console.log()", "alert()", "print()", "display()"],
+    answer: "alert()"
+},
+
+{
+    question: "9. Which property changes text color in CSS?",
+    options: ["background", "font-size", "color", "style"],
+    answer: "color"
+},
+
+{
+    question: "10. Which method selects an element by its ID?",
+    options: [
+        "getElementById()",
+        "getElementsByClass()",
+        "queryId()",
+        "selectElement()"
+    ],
+    answer: "getElementById()"
+}
+
+];
+
+
+// VARIABLES
+
+let timeLeft = 300;
+let timerInterval;
+let submitted = false;
+
+
+// START EXAM
+
+function startExam() {
+
+    let name =
+    document.getElementById("studentName").value.trim();
+
+    let email =
+    document.getElementById("studentEmail").value.trim();
+
+    if (name === "" || email === "") {
+        alert("Please enter your name and email!");
+        return;
+    }
+
+    document.getElementById("login").classList.add("hidden");
+
+    document.getElementById("exam").classList.remove("hidden");
+
+    document.getElementById("welcome").innerText =
+    "Welcome, " + name;
+
+    displayQuestions();
+
+    timerInterval = setInterval(updateTimer, 1000);
+
+}
+
+
+// DISPLAY QUESTIONS
+
+function displayQuestions() {
+
+    let output = "";
+
+    questions.forEach((q, index) => {
+
+        output += `
+        <div class="question">
+
+            <h3>${q.question}</h3>
+        `;
+
+        q.options.forEach(option => {
+
+            output += `
+            <label>
+                <input type="radio"
+                name="q${index}"
+                value="${option}"
+                onchange="updateProgress()">
+
+                ${option}
+            </label>
+            `;
+
+        });
+
+        output += "</div>";
+
+    });
+
+    document.getElementById("questions").innerHTML =
+    output;
+
+    document.getElementById("questionCount").innerText =
+    "Total Questions: " + questions.length;
+
+}
+
+
+// UPDATE PROGRESS
+
+function updateProgress() {
+
+    let answered = 0;
+
+    questions.forEach((q, index) => {
+
+        let selected = document.querySelector(
+            `input[name="q${index}"]:checked`
+        );
+
+        if (selected) {
+            answered++;
+        }
+
+    });
+
+    let progress =
+    (answered / questions.length) * 100;
+
+    document.getElementById("progressBar").style.width =
+    progress + "%";
+
+}
+
+
+// TIMER FUNCTION
+
+function updateTimer() {
+
+    let minutes = Math.floor(timeLeft / 60);
+
+    let seconds = timeLeft % 60;
+
+    document.getElementById("timer").innerText =
+
+    String(minutes).padStart(2, "0") + ":" +
+
+    String(seconds).padStart(2, "0");
+
+    if (timeLeft <= 0) {
+
+        submitExam();
+
+        return;
+
+    }
+
+    timeLeft--;
+
+}
+
+
+// SUBMIT EXAM
+
+function submitExam() {
+
+    if (submitted) return;
+
+    submitted = true;
+
+    clearInterval(timerInterval);
+
+    let score = 0;
+
+    questions.forEach((q, index) => {
+
+        let selected = document.querySelector(
+            `input[name="q${index}"]:checked`
+        );
+
+        if (selected && selected.value === q.answer) {
+
+            score++;
+
+        }
+
+    });
+
+
+    // DISPLAY RESULT
+
+    let name =
+    document.getElementById("studentName").value;
+
+    let percentage =
+    (score / questions.length) * 100;
+
+    document.getElementById("exam").classList.add("hidden");
+
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("studentResult").innerText =
+    "Student Name: " + name;
+
+    document.getElementById("score").innerText =
+    "Your Score: " + score + " / " + questions.length;
+
+    document.getElementById("percentage").innerText =
+    "Percentage: " + percentage + "%";
+
+    if (percentage >= 80) {
+
+        document.getElementById("feedback").innerText =
+        "Excellent Performance!";
+
+    }
+
+    else if (percentage >= 50) {
+
+        document.getElementById("feedback").innerText =
+        "Good Job! Keep Practicing.";
+
+    }
+
+    else {
+
+        document.getElementById("feedback").innerText =
+        "Keep Learning and Try Again!";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
