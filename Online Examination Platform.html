@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Examination Platform</title>
+
+    <style>
+        body {
+            background-color: lightblue;
+            text-align: center;
+            font-family: Arial;
+        }
+
+        h1 {
+            color: blue;
+        }
+
+        button {
+            background-color: green;
+            color: white;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Online Examination Platform</h1>
+
+    <h3>1. What is HTML?</h3>
+    <input type="radio" name="q1" value="correct"> Hyper Text Markup Language
+    <input type="radio" name="q1" value="wrong"> Programming Language
+
+    <h3>2. What is CSS?</h3>
+    <input type="radio" name="q2" value="correct"> Styling Language
+    <input type="radio" name="q2" value="wrong"> Database
+
+    <h3>3. What is JavaScript?</h3>
+    <input type="radio" name="q3" value="correct"> Scripting Language
+    <input type="radio" name="q3" value="wrong"> Operating System
+
+    <br><br>
+
+    <button onclick="checkResult()">Submit</button>
+
+    <h2 id="result"></h2>
+
+    <script>
+        function checkResult() {
+
+            let score = 0;
+
+            let q1 = document.querySelector('input[name="q1"]:checked');
+            let q2 = document.querySelector('input[name="q2"]:checked');
+            let q3 = document.querySelector('input[name="q3"]:checked');
+
+            if (q1 && q1.value == "correct") {
+                score++;
+            }
+
+            if (q2 && q2.value == "correct") {
+                score++;
+            }
+
+            if (q3 && q3.value == "correct") {
+                score++;
+            }
+
+            document.getElementById("result").innerHTML =
+                "Your Score: " + score + "/3";
+        }
+    </script>
+
+</body>
+</html>
